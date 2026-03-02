@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontak - smpn2babat</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    .contact-layout { display: grid; grid-template-columns: 1fr 1.6fr; gap: 60px; align-items: flex-start; }
+    .contact-info-item { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 32px; }
+    .contact-icon { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--accent); flex-shrink: 0; }
+    .contact-info-item h4 { font-family: 'Nunito', sans-serif; font-weight: 800; color: var(--dark); margin-bottom: 4px; }
+    .contact-info-item p { font-size: 14px; color: #666; line-height: 1.8; }
+    .contact-form-wrap { background: #fff; border-radius: var(--radius-lg); padding: 40px; box-shadow: var(--shadow-sm); }
+    .contact-form-wrap h3 { font-family: 'Nunito', sans-serif; font-weight: 900; color: var(--dark); font-size: 22px; margin-bottom: 6px; }
+    .contact-form-wrap .sub { font-size: 14px; color: #888; margin-bottom: 24px; }
+    textarea { height: 130px; resize: none; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="logo">
+    <span class="logo-main"><img src="../asset/logo.png" alt=""></span>
+    <span class="logo-sub">SMP NEGERI 2 BABAT</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Beranda</a></li>
+    <li><a href="tentang.html">Tentang</a></li>
+    <li><a href="galeri.html">Galeri</a></li>
+    <li><a href="artikel.html">Artikel</a></li>
+    <li><a href="kontak.html" class="active">Kontak</a></li>
+  </ul>
+  <a href="ppdb.html" class="btn-ppdb">PPDB</a>
+</nav>
+
+<div class="page-wrapper">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-content fade-up">
+      <h1>Hubungi Kami</h1>
+      <p>Kontak sekolah kami agar Anda dapat terhubung dan mendapatkan informasi lebih lanjut.</p>
+    </div>
+    <div class="hero-img">
+      <svg viewBox="0 0 340 260" xmlns="http://www.w3.org/2000/svg">
+        <rect x="90" y="20" width="160" height="230" rx="20" fill="#1a2340"/>
+        <rect x="98" y="28" width="144" height="214" rx="14" fill="#2d4a8a"/>
+        <rect x="115" y="45" width="110" height="14" rx="4" fill="rgba(255,255,255,0.6)"/>
+        <circle cx="170" cy="120" r="30" fill="#d4a574"/>
+        <rect x="148" y="148" width="44" height="60" rx="10" fill="#1a6fb5"/>
+        <path d="M145,110 Q145,85 170,85 Q195,85 195,110" stroke="#555" stroke-width="5" fill="none"/>
+        <rect x="140" y="108" width="10" height="18" rx="5" fill="#555"/>
+        <rect x="190" y="108" width="10" height="18" rx="5" fill="#555"/>
+        <ellipse cx="220" cy="60" rx="30" ry="20" fill="rgba(255,255,255,0.9)"/>
+        <text x="208" y="66" fill="#1a6fb5" font-size="12" font-weight="bold">24h</text>
+        <rect x="45" y="70" width="38" height="38" rx="10" fill="rgba(255,255,255,0.2)"/>
+        <text x="56" y="93" font-size="18">📞</text>
+        <rect x="45" y="120" width="38" height="38" rx="10" fill="rgba(255,255,255,0.2)"/>
+        <text x="56" y="143" font-size="18">@</text>
+        <rect x="45" y="170" width="38" height="38" rx="10" fill="rgba(255,255,255,0.2)"/>
+        <text x="56" y="193" font-size="18">✉</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- KONTAK CONTENT -->
+  <section style="background:var(--light-bg)">
+    <div class="contact-layout">
+      <div>
+        <div class="section-label">Dapatkan Informasi</div>
+        <h2 class="section-title">Informasi Kontak</h2>
+
+        <div class="contact-info-item">
+          <div class="contact-icon">📞</div>
+          <div>
+            <h4>Telepon</h4>
+            <p>(+62)322451645</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">✉</div>
+          <div>
+            <h4>Email</h4>
+            <p>smpn2babat@gmail.com</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <h4>Alamat</h4>
+            <p>Jl. KH. Ahmad Dahlan No. 03<br>Moropelang, Babat, Lamongan<br>Jawa Timur</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">🕐</div>
+          <div>
+            <h4>Jam Operasional</h4>
+            <p>Senin – Jumat: 07.00 – 15.00<br>Sabtu: 08.00 – 12.00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORM (Formspree) -->
+      <div class="contact-form-wrap">
+        <h3>Kirim Pesan</h3>
+        <p class="sub">Isi formulir berikut dan kami akan merespons dalam 1×24 jam kerja.</p>
+
+        <form id="contact-form" action="https://formspree.io/f/KODE_FORMSPREE_ANDA" method="POST">
+          <!-- Honeypot anti-spam -->
+          <input type="text" name="_gotcha" style="display:none">
+          <input type="hidden" name="_subject" value="Pesan Kontak dari Website Sekolah">
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nama Lengkap <span class="req">*</span></label>
+              <input type="text" name="nama" placeholder="Nama Anda" required>
+              <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+              <label>Email <span class="req">*</span></label>
+              <input type="email" name="email" placeholder="email@contoh.com" required>
+              <span class="error-msg"></span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Nomor Telepon</label>
+            <input type="tel" name="telepon" placeholder="08xx-xxxx-xxxx">
+            <span class="error-msg"></span>
+          </div>
+          <div class="form-group">
+            <label>Pesan <span class="req">*</span></label>
+            <textarea name="pesan" placeholder="Tuliskan pesan Anda di sini..." required></textarea>
+            <span class="error-msg"></span>
+          </div>
+
+          <button type="submit" class="btn-gradient" style="width:100%" id="kontak-submit-btn">
+            Kirim Pesan
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="../index.html" class="logo">
+        <span class="logo-main"><img src="../asset/logo.png" alt=""></span>
+        <span class="logo-sub">SMP NEGERI 2 BABAT</span>
+      </a>
+      <p>Jelajahi semua pengetahuan dan ilmu yang berguna bersama kami.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Informasi</h4>
+      <a href="artikel.html">Artikel</a>
+      <a href="galeri.html">Galeri</a>
+      <a href="ppdb.html">PPDB</a>
+    </div>
+    <div class="footer-col">
+      <h4>Tentang</h4>
+      <a href="tentang.html">Tentang Kami</a>
+      <a href="kontak.html">Hubungi Kami</a>
+    </div>
+    <div class="footer-col">
+      <h4>Ikuti Kami</h4>
+      <a href="https://www.facebook.com/smpn2babat"><i class="fab fa-facebook-f"></i> Facebook SMPN 2 BABAT</a>
+      <a href="https://www.instagram.com/snedabasmpn2/"><i class="fab fa-instagram"></i> Instagram SMPN 2 BABAT</a>
+      <a href="mailto:smpn2babat@gmail.com"><i class="fas fa-envelope"></i> Email SMPN 2 BABAT</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    Copyright &copy; 2025 SMP NEGERI 2 BABAT. All rights reserved.
+  </div>
+</footer>
+
+</div> <!-- end page-wrapper -->
+<div class="toast"></div>
+<script>
+  // Load footer
+  fetch('footer.html')
+    .then(res => res.text())
+    .then(data => document.getElementById('footer').innerHTML = data)
+    .catch(err => console.error('Error loading footer:', err));
+</script>
+<script>
+  // Load footer
+  fetch('footer.html')
+    .then(res => res.text())
+    .then(data => document.getElementById('footer').innerHTML = data)
+    .catch(err => console.error('Error loading footer:', err));
+</script>
+<script src="../js/main.js"></script>
+<script>
+  // Contact form submission
+  const contactForm = document.getElementById('contact-form');
+  const submitBtn = document.getElementById('kontak-submit-btn');
+
+  contactForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (!validateForm(contactForm)) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Mengirim...';
+
+    try {
+      const data = new FormData(contactForm);
+      const res = await fetch(contactForm.action, {
+        method: 'POST', body: data,
+        headers: { 'Accept': 'application/json' }
+      });
+      if (res.ok) {
+        showToast('Pesan berhasil terkirim! Kami akan segera merespons.', 'success');
+        contactForm.reset();
+      } else {
+        throw new Error();
+      }
+    } catch {
+      showToast('Gagal mengirim. Silakan coba lagi atau hubungi kami langsung.', 'error');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Kirim Pesan';
+    }
+  });
+</script>
+</body>
+</html>

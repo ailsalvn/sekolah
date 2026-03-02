@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PPDB - Inagata Sekolah</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 36px; }
+    .prog-wrap { display: flex; flex-direction: column; align-items: center; }
+    .prog-step .prog-circle {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 2px solid var(--border); background: #fff; color: #bbb;
+      font-weight: 900; font-size: 15px; font-family: 'Nunito', sans-serif;
+      display: flex; align-items: center; justify-content: center; transition: all .3s;
+    }
+    .prog-step.active .prog-circle { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 0 0 4px rgba(26,111,181,.18); }
+    .prog-step.done .prog-circle { background: var(--secondary); border-color: var(--secondary); color: #fff; }
+    .prog-label { font-size: 11px; font-weight: 700; color: #bbb; text-align: center; margin-top: 6px; white-space: nowrap; }
+    .prog-step.active .prog-label, .prog-step.done .prog-label { color: var(--primary); }
+    .prog-line { width: 70px; height: 2px; background: #e0eaf5; margin-bottom: 20px; flex-shrink: 0; transition: background .3s; }
+
+    /* ===== FORM WRAP ===== */
+    .ppdb-form-wrap { background: #fff; border-radius: 24px; padding: 44px; max-width: 820px; margin: 0 auto; box-shadow: 0 4px 24px rgba(0,0,0,.08); }
+    .ppdb-form-wrap h3 { font-family: 'Nunito', sans-serif; font-size: 22px; font-weight: 900; color: var(--dark); margin-bottom: 6px; }
+    .ppdb-form-wrap .sub { font-size: 14px; color: #888; margin-bottom: 26px; }
+    .form-section-title { font-family: 'Nunito', sans-serif; font-weight: 800; color: var(--primary); font-size: 14px; margin: 24px 0 14px; padding-bottom: 8px; border-bottom: 2px solid #e8f0fb; display: flex; align-items: center; gap: 8px; }
+    .radio-group { display: flex; gap: 24px; flex-wrap: wrap; padding: 4px 0; }
+    .radio-group label { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 14px; cursor: pointer; }
+    .radio-group input[type=radio] { width: 16px; height: 16px; accent-color: var(--primary); }
+    .radio-error-msg { color: #e04040; font-size: 12px; margin-top: 4px; display: none; }
+    .radio-error .radio-error-msg { display: block; }
+
+    /* ===== UPLOAD AREA ===== */
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .file-upload-area {
+      border: 2px dashed var(--border); border-radius: 12px; padding: 22px 16px;
+      text-align: center; cursor: pointer; transition: border-color .2s, background .2s; background: #f5f9ff;
+    }
+    .file-upload-area:hover, .file-upload-area.drag-over { border-color: var(--accent); background: #edf7ff; }
+    .file-upload-area.uploaded { border-color: var(--secondary); background: #f0fdf8; }
+    .file-upload-area .upload-icon { font-size: 26px; margin-bottom: 8px; }
+    .upload-label { font-size: 13px; color: #888; }
+    .upload-label span { color: var(--primary); font-weight: 700; }
+
+    /* ===== STEP BUTTONS ===== */
+    .step-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; }
+    .step-actions.first { justify-content: flex-end; }
+
+    /* ===== CONFIRM BOX ===== */
+    .confirm-box { background: var(--light-bg); border-radius: 14px; padding: 24px; margin: 20px 0; }
+    .confirm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .confirm-item p:first-child { font-size: 11px; color: #aaa; font-weight: 700; text-transform: uppercase; margin-bottom: 3px; }
+    .confirm-item p:last-child { font-weight: 700; color: var(--dark); font-size: 14px; }
+    .docs-status { background: #f0fdf8; border: 1.5px solid var(--secondary); border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; }
+    .docs-status h4 { font-family: 'Nunito', sans-serif; color: #00876f; font-size: 14px; margin-bottom: 10px; }
+    .doc-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .doc-tag { background: var(--secondary); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+    .agree-row { display: flex; align-items: flex-start; gap: 12px; margin: 20px 0; }
+    .agree-row input[type=checkbox] { width: 16px; height: 16px; margin-top: 3px; flex-shrink: 0; accent-color: var(--primary); }
+    .agree-row label { font-size: 13px; color: #555; line-height: 1.7; cursor: pointer; }
+
+    /* ===== SUCCESS ===== */
+    .success-box { text-align: center; padding: 20px 0; }
+    .success-box .big-icon { font-size: 72px; margin-bottom: 18px; }
+    .success-box h3 { font-family: 'Nunito', sans-serif; font-size: 28px; font-weight: 900; color: var(--dark); margin-bottom: 12px; }
+    .success-box p { font-size: 15px; color: #666; max-width: 440px; margin: 0 auto 20px; line-height: 1.8; }
+    .reg-num-box { background: var(--light-bg); border-radius: 14px; padding: 20px; max-width: 380px; margin: 0 auto 28px; }
+    .reg-num-box p { font-size: 12px; color: #aaa; margin-bottom: 6px; }
+    .reg-num-box .reg-number { font-family: 'Nunito', sans-serif; font-size: 26px; font-weight: 900; color: var(--primary); letter-spacing: 2px; }
+    .success-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* ===== INFO CARDS ===== */
+    .info-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .info-card { background: #fff; border-radius: var(--radius-lg); padding: 28px 24px; box-shadow: var(--shadow-sm); }
+    .info-card .info-icon { font-size: 28px; margin-bottom: 12px; }
+    .info-card h4 { font-family: 'Nunito', sans-serif; font-weight: 800; color: var(--dark); font-size: 16px; margin-bottom: 12px; }
+    .info-card ul { list-style: none; }
+    .info-card ul li { font-size: 13px; color: #666; padding: 5px 0; border-bottom: 1px solid #f0f4f8; display: flex; gap: 8px; line-height: 1.5; }
+    .info-card ul li::before { content: "✓"; color: var(--secondary); font-weight: 700; flex-shrink: 0; }
+    .info-card ul li:last-child { border: none; }
+
+    /* ===== TIMELINE ===== */
+    .timeline { max-width: 700px; margin: 40px auto 0; position: relative; }
+    .timeline::before { content: ''; position: absolute; left: 27px; top: 0; bottom: 0; width: 3px; background: var(--grad); border-radius: 3px; }
+    .tl-item { display: flex; gap: 22px; margin-bottom: 24px; align-items: flex-start; }
+    .tl-dot { width: 54px; height: 54px; border-radius: 50%; background: var(--grad); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 4px 14px rgba(26,111,181,.25); z-index: 1; }
+    .tl-body { background: #fff; border-radius: 14px; padding: 16px 20px; flex: 1; box-shadow: var(--shadow-sm); }
+    .tl-date { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+    .tl-body h4 { font-family: 'Nunito', sans-serif; font-weight: 800; color: var(--dark); font-size: 15px; margin-bottom: 4px; }
+    .tl-body p { font-size: 13px; color: #777; }
+
+    /* ===== STEPS GRID ===== */
+    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 30px; }
+    .step-card { background: rgba(255,255,255,.16); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.3); border-radius: var(--radius-lg); padding: 26px 20px; color: #fff; text-align: center; transition: transform .2s; }
+    .step-card:hover { transform: translateY(-4px); }
+    .step-num { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.25); color: #fff; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+    .step-icon { font-size: 28px; margin-bottom: 10px; }
+    .step-card h3 { font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+    .step-card p { font-size: 12px; opacity: .85; line-height: 1.6; }
+
+    /* ===== FAQ ===== */
+    .faq-list { max-width: 760px; margin: 36px auto 0; }
+    .faq-item { border: 1.5px solid #e8f0fb; border-radius: var(--radius-md); margin-bottom: 10px; overflow: hidden; }
+    .faq-q { padding: 16px 22px; font-weight: 700; font-size: 14px; color: var(--dark); cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background .2s; user-select: none; }
+    .faq-q:hover { background: var(--light-bg); }
+    .faq-q .faq-arrow { font-size: 20px; color: var(--primary); transition: transform .3s; }
+    .faq-item.open .faq-arrow { transform: rotate(45deg); }
+    .faq-a { display: none; padding: 0 22px 16px; font-size: 14px; color: #666; line-height: 1.8; }
+    .faq-item.open .faq-a { display: block; }
+    .faq-item.open .faq-q { background: var(--light-bg); color: var(--primary); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="logo">
+    <span class="logo-main"><img src="../asset/logo.png" alt=""></span>
+    <span class="logo-sub">SMP NEGERI 2 BABAT</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Beranda</a></li>
+    <li><a href="tentang.html">Tentang</a></li>
+    <li><a href="galeri.html">Galeri</a></li>
+    <li><a href="artikel.html">Artikel</a></li>
+    <li><a href="kontak.html">Kontak</a></li>
+  </ul>
+  <a href="ppdb.html" class="btn-ppdb" style="background:var(--secondary)">PPDB ✦</a>
+</nav>
+
+<div class="page-wrapper">
+
+  <!-- HERO -->
+  <div class="hero" style="background:linear-gradient(135deg,#0d4f8a 0%,#00c9a7 100%)">
+    <div class="hero-content fade-up">
+      <h1>Pendaftaran Peserta Didik Baru</h1>
+      <p>Daftarkan putra-putri Anda sekarang dan bergabunglah bersama ribuan siswa berprestasi. Proses pendaftaran mudah, cepat, dan transparan.</p>
+      <div class="hero-actions">
+        <a href="#form-anchor" class="btn-hero" onclick="document.getElementById('form-anchor').scrollIntoView({behavior:'smooth'});return false">Daftar Sekarang</a>
+        <a href="#info-anchor" class="btn-hero outlined" onclick="document.getElementById('info-anchor').scrollIntoView({behavior:'smooth'});return false">Info PPDB</a>
+      </div>
+    </div>
+    <div class="hero-img">
+      <svg viewBox="0 0 380 300" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="190" cy="260" rx="150" ry="28" fill="rgba(255,255,255,0.15)"/>
+        <rect x="100" y="20" width="180" height="240" rx="12" fill="rgba(255,255,255,0.2)"/>
+        <rect x="108" y="30" width="164" height="222" rx="8" fill="rgba(255,255,255,0.88)"/>
+        <rect x="158" y="12" width="64" height="22" rx="8" fill="#1a2340"/>
+        <rect x="168" y="17" width="44" height="12" rx="5" fill="#2d4a8a"/>
+        <rect x="120" y="50" width="140" height="12" rx="3" fill="#c8d8f0"/>
+        <rect x="120" y="70" width="100" height="8" rx="2" fill="#e0e8f8"/>
+        <rect x="120" y="85" width="140" height="8" rx="2" fill="#e0e8f8"/>
+        <rect x="120" y="100" width="120" height="8" rx="2" fill="#e0e8f8"/>
+        <rect x="120" y="118" width="140" height="8" rx="2" fill="#e0e8f8"/>
+        <rect x="120" y="133" width="90" height="8" rx="2" fill="#e0e8f8"/>
+        <rect x="120" y="150" width="140" height="30" rx="5" fill="#e8f4fb"/>
+        <rect x="120" y="195" width="14" height="14" rx="3" fill="#00c9a7"/>
+        <text x="123" y="206" fill="#fff" font-size="10" font-weight="bold">✓</text>
+        <rect x="140" y="197" width="90" height="8" rx="2" fill="#e0e8f8"/>
+        <rect x="120" y="215" width="14" height="14" rx="3" fill="#e0e8f8"/>
+        <rect x="140" y="217" width="70" height="8" rx="2" fill="#e0e8f8"/>
+        <rect x="135" y="232" width="110" height="16" rx="5" fill="#1a6fb5"/>
+        <rect x="155" y="236" width="70" height="8" rx="2" fill="rgba(255,255,255,0.5)"/>
+        <rect x="260" y="60" width="80" height="60" rx="12" fill="rgba(255,255,255,0.9)"/>
+        <text x="285" y="88" font-size="22">🎓</text>
+        <rect x="270" y="103" width="60" height="6" rx="2" fill="#c8d8f0"/>
+        <text x="40" y="120" fill="rgba(255,255,255,0.6)" font-size="28">★</text>
+        <text x="320" y="180" fill="rgba(255,255,255,0.5)" font-size="20">✦</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- INFO CARDS -->
+  <section id="info-anchor" style="background:#fff">
+    <div class="section-label" style="text-align:center">Informasi Penting</div>
+    <h2 class="section-title" style="text-align:center">Ketentuan PPDB 2024/2025</h2>
+    <div class="info-cards">
+      <div class="info-card">
+        <div class="info-icon">📋</div>
+        <h4>Syarat Pendaftaran</h4>
+        <ul>
+          <li>Akte kelahiran asli & fotokopi</li>
+          <li>Kartu Keluarga (KK) fotokopi</li>
+          <li>Rapor kelas 6 SD / ijazah SD</li>
+          <li>Pas foto 3×4 (4 lembar)</li>
+          <li>Surat keterangan sehat</li>
+          <li>NISN dari sekolah asal</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">📅</div>
+        <h4>Gelombang Pendaftaran</h4>
+        <ul>
+          <li><strong>Gelombang I</strong> — 1–31 Maret 2024</li>
+          <li><strong>Gelombang II</strong> — 1–30 April 2024</li>
+          <li><strong>Gelombang III</strong> — 1–31 Mei 2024</li>
+          <li>Pengumuman: 15 Juni 2024</li>
+          <li>Daftar ulang: 17–28 Juni 2024</li>
+          <li>Masuk perdana: 15 Juli 2024</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">💰</div>
+        <h4>Biaya Pendidikan</h4>
+        <ul>
+          <li>Uang pangkal: Rp 2.500.000</li>
+          <li>SPP per bulan: Rp 350.000</li>
+          <li>Biaya seragam: Rp 750.000</li>
+          <li>Biaya buku: Rp 500.000</li>
+          <li>Ekstrakurikuler: Rp 100.000/bln</li>
+          <li>Tersedia beasiswa berprestasi ✨</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALUR PENDAFTARAN -->
+  <section style="background:var(--grad);padding:60px">
+    <div style="text-align:center;margin-bottom:10px">
+      <div class="section-label" style="color:rgba(255,255,255,.8)">Mudah & Transparan</div>
+      <h2 style="font-family:'Nunito',sans-serif;font-size:28px;font-weight:900;color:#fff">Alur Pendaftaran</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card"><div class="step-num">1</div><div class="step-icon">📝</div><h3>Isi Formulir Online</h3><p>Lengkapi data diri calon siswa secara online dengan benar</p></div>
+      <div class="step-card"><div class="step-num">2</div><div class="step-icon">📎</div><h3>Upload Dokumen</h3><p>Unggah semua dokumen persyaratan dalam format PDF/JPG</p></div>
+      <div class="step-card"><div class="step-num">3</div><div class="step-icon">📞</div><h3>Verifikasi & Wawancara</h3><p>Panitia menghubungi Anda untuk jadwal verifikasi dokumen</p></div>
+      <div class="step-card"><div class="step-num">4</div><div class="step-icon">🎉</div><h3>Pengumuman & Daftar Ulang</h3><p>Cek hasil dan lakukan daftar ulang untuk konfirmasi penerimaan</p></div>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section style="background:var(--light-bg);text-align:center">
+    <div class="section-label" style="text-align:center">Jadwal Kegiatan</div>
+    <h2 class="section-title" style="text-align:center">Timeline PPDB 2024/2025</h2>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-dot">📢</div><div class="tl-body"><div class="tl-date">1 Maret 2024</div><h4>Pembukaan Pendaftaran Gelombang I</h4><p>Pendaftaran resmi dibuka. Kuota terbatas 50 siswa per gelombang.</p></div></div>
+      <div class="tl-item"><div class="tl-dot">📋</div><div class="tl-body"><div class="tl-date">31 Maret 2024</div><h4>Penutupan Gelombang I & Seleksi</h4><p>Penutupan berkas dan proses seleksi administrasi dimulai.</p></div></div>
+      <div class="tl-item"><div class="tl-dot">🔍</div><div class="tl-body"><div class="tl-date">1 – 30 April 2024</div><h4>Pendaftaran Gelombang II</h4><p>Gelombang kedua dibuka bersamaan proses wawancara gelombang I.</p></div></div>
+      <div class="tl-item"><div class="tl-dot">📣</div><div class="tl-body"><div class="tl-date">1 – 31 Mei 2024</div><h4>Pendaftaran Gelombang III (Terakhir)</h4><p>Gelombang terakhir untuk sisa kuota. Didahulukan yang mendaftar lebih awal.</p></div></div>
+      <div class="tl-item"><div class="tl-dot">🏆</div><div class="tl-body"><div class="tl-date">15 Juni 2024</div><h4>Pengumuman Hasil Seleksi</h4><p>Hasil diumumkan via website dan WhatsApp ke orang tua siswa.</p></div></div>
+      <div class="tl-item"><div class="tl-dot">✅</div><div class="tl-body"><div class="tl-date">17 – 28 Juni 2024</div><h4>Daftar Ulang & Pembayaran</h4><p>Siswa diterima wajib daftar ulang dan melunasi biaya pendidikan.</p></div></div>
+      <div class="tl-item"><div class="tl-dot">🎒</div><div class="tl-body"><div class="tl-date">15 Juli 2024</div><h4>Hari Pertama Masuk Sekolah</h4><p>Masa orientasi siswa baru. Selamat datang di keluarga besar kami!</p></div></div>
+    </div>
+  </section>
+
+  <!-- ===== FORMULIR MULTI-STEP ===== -->
+  <section style="background:var(--light-bg)" id="form-anchor">
+    <div class="section-label" style="text-align:center">Mulai Sekarang</div>
+    <h2 class="section-title" style="text-align:center">Formulir Pendaftaran Online</h2>
+
+    <!-- Progress -->
+    <div class="progress-bar" id="ppdb-progress">
+      <div class="prog-wrap prog-step active" data-step="1">
+        <div class="prog-circle">1</div>
+        <div class="prog-label">Data Siswa</div>
+      </div>
+      <div class="prog-line" id="line-1"></div>
+      <div class="prog-wrap prog-step" data-step="2">
+        <div class="prog-circle">2</div>
+        <div class="prog-label">Data Orang Tua</div>
+      </div>
+      <div class="prog-line" id="line-2"></div>
+      <div class="prog-wrap prog-step" data-step="3">
+        <div class="prog-circle">3</div>
+        <div class="prog-label">Dokumen</div>
+      </div>
+      <div class="prog-line" id="line-3"></div>
+      <div class="prog-wrap prog-step" data-step="4">
+        <div class="prog-circle">4</div>
+        <div class="prog-label">Konfirmasi</div>
+      </div>
+    </div>
+
+    <!-- Formspree: satu form besar, dikontrol JS -->
+    <form id="ppdb-main-form" action="https://formspree.io/f/mpqjogyy" method="POST">
+      <!-- Anti-spam -->
+      <input type="text" name="_gotcha" style="display:none">
+      <input type="hidden" name="_subject" value="Pendaftaran PPDB Baru - Inagata Sekolah">
+
+      <div class="ppdb-form-wrap">
+
+        <!-- ===== STEP 1: Data Siswa ===== -->
+        <div id="step-1">
+          <h3>Data Calon Siswa</h3>
+          <p class="sub">Lengkapi data diri calon siswa sesuai dokumen resmi.</p>
+
+          <div class="form-section-title">👤 Identitas Siswa</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nama Lengkap <span class="req">*</span></label>
+              <input type="text" name="nama_siswa" placeholder="Sesuai akte kelahiran" required>
+              <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+              <label>NISN (jika ada)</label>
+              <input type="text" name="nisn" placeholder="Nomor Induk Siswa Nasional">
+              <span class="error-msg"></span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tempat Lahir <span class="req">*</span></label>
+              <input type="text" name="tempat_lahir" placeholder="Kota kelahiran" required>
+              <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+              <label>Tanggal Lahir <span class="req">*</span></label>
+              <input type="date" name="tanggal_lahir" required>
+              <span class="error-msg"></span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Jenis Kelamin <span class="req">*</span></label>
+            <div class="radio-group" data-radio-required="jenis_kelamin">
+              <label><input type="radio" name="jenis_kelamin" value="Laki-laki"> Laki-laki</label>
+              <label><input type="radio" name="jenis_kelamin" value="Perempuan"> Perempuan</label>
+            </div>
+            <span class="radio-error-msg">Pilih jenis kelamin.</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Agama <span class="req">*</span></label>
+              <select name="agama" required>
+                <option value="">-- Pilih Agama --</option>
+                <option>Islam</option><option>Kristen Protestan</option>
+                <option>Kristen Katolik</option><option>Hindu</option>
+                <option>Buddha</option><option>Konghucu</option>
+              </select>
+              <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+              <label>Kewarganegaraan <span class="req">*</span></label>
+              <select name="kewarganegaraan" required>
+                <option value="">-- Pilih --</option>
+                <option>WNI</option><option>WNA</option>
+              </select>
+              <span class="error-msg"></span>
+            </div>
+          </div>
+
+          <div class="form-section-title">🏫 Asal Sekolah</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nama Sekolah Asal <span class="req">*</span></label>
+              <input type="text" name="sekolah_asal" placeholder="Nama SD/MI asal" required>
+              <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+              <label>Tahun Lulus <span class="req">*</span></label>
+              <select name="tahun_lulus" required>
+                <option value="">-- Pilih Tahun --</option>
+                <option>2024</option><option>2023</option><option>2022</option>
+              </select>
+              <span class="error-msg"></span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Rata-rata Nilai Rapor <span class="req">*</span></label>
+              <input type="number" name="nilai_rapor" placeholder="Contoh: 85.5" step="0.1" min="0" max="100" required>
+              <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+              <label>Gelombang Pendaftaran <span class="req">*</span></label>
+              <select name="gelombang" required>
+                <option value="">-- Pilih Gelombang --</option>
+                <option>Gelombang I (1-31 Maret 2024)</option>
+                <option>Gelombang II (1-30 April 2024)</option>
+                <option>Gelombang III (1-31 Mei 2024)</option>
+              </select>
+              <span class="error-msg"></span>
+            </div>
+          </div>
+
+          <div class="form-section-title">📍 Alamat Siswa</div>
+          <div class="form-group">
+            <label>Alamat Lengkap <span class="req">*</span></label>
+            <textarea name="alamat" placeholder="Jalan, nomor rumah, RT/RW, kelurahan..." style="height:90px;resize:none" required></textarea>
+            <span class="error-msg"></span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Kota/Kabupaten <span class="req">*</span></label>
+              <input type="text" name="kota" placeholder="Nama kota" required>
+              <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+              <label>Kode Pos <span class="req">*</span></label>
+              <input type="text" name="kode_pos" placeholder="5 digit kode pos" pattern="\d{5}" maxlength="5" required>
+              <span class="error-msg"></span>
+            </div>
+          </div>
+
+          <div class="step-actions first">
+            <button type="button" class="btn-gradient" data-next="2">Lanjut →</button>
+          </div>
+        </div>
+
+        <!-- ===== STEP 2: Data Orang Tua ===== -->
+        <div id="step-2" style="display:none">
+          <h3>Data Orang Tua / Wali</h3>
+          <p class="sub">Isi data orang tua atau wali yang bertanggung jawab atas siswa.</p>
+
+          <div class="form-section-title">👨 Data Ayah</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nama Lengkap Ayah <span class="req">*</span></label>
+              <input type="text" name="nama_ayah" placeholder="Nama ayah kandung" required>
+              <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+              <label>NIK Ayah <span class="req">*</span></label>
+              <input type="text" name="nik_ayah" placeholder="16 digit NIK" maxlength="16" required>
+              <span class="error-msg"></span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Pekerjaan Ayah <span class="req">*</span></label>
+              <select name="pekerjaan_ayah" required>
+                <option value="">-- Pilih Pekerjaan --</option>
+                <option>PNS</option><option>TNI/Polri</option><option>Swasta</option>
+                <option>Wiraswasta</option><option>Petani</option><option>Nelayan</option>
+                <option>Tidak Bekerja</option><option>Lainnya</option>
+              </select>
+              <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+              <label>Penghasilan per Bulan <span class="req">*</span></label>
+              <select name="penghasilan_ayah" required>
+                <option value="">-- Pilih Range --</option>
+                <option>Kurang dari Rp 1.000.000</option>
+                <option>Rp 1.000.000 – Rp 3.000.000</option>
+                <option>Rp 3.000.000 – Rp 5.000.000</option>
+                <option>Rp 5.000.000 – Rp 10.000.000</option>
+                <option>Lebih dari Rp 10.000.000</option>
+              </select>
+              <span class="error-msg"></span>
+            </div>
+          </div>
+
+          <div class="form-section-title">👩 Data Ibu</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nama Lengkap Ibu <span class="req">*</span></label>
+              <input type="text" name="nama_ibu" placeholder="Nama ibu kandung" required>
+              <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+              <label>NIK Ibu <span class="req">*</span></label>
+              <input type="text" name="nik_ibu" placeholder="16 digit NIK" maxlength="16" required>
+              <span class="error-msg"></span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Pekerjaan Ibu <span class="req">*</span></label>
+              <select name="pekerjaan_ibu" required>
+                <option value="">-- Pilih Pekerjaan --</option>
+                <option>PNS</option><option>TNI/Polri</option><option>Swasta</option>
+                <option>Wiraswasta</option><option>Ibu Rumah Tangga</option>
+                <option>Petani</option><option>Lainnya</option>
+              </select>
+              <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+              <label>No. WhatsApp Aktif <span class="req">*</span></label>
+              <input type="tel" name="whatsapp" placeholder="08xx-xxxx-xxxx" required>
+              <span class="error-msg"></span>
+            </div>
+          </div>
+
+          <div class="form-section-title">📧 Kontak</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email Aktif <span class="req">*</span></label>
+              <input type="email" name="email" placeholder="email@contoh.com" required>
+              <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+              <label>No. Darurat (selain orang tua)</label>
+              <input type="tel" name="no_darurat" placeholder="08xx-xxxx-xxxx">
+              <span class="error-msg"></span>
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <button type="button" class="btn-outline" data-prev="1">← Kembali</button>
+            <button type="button" class="btn-gradient" data-next="3">Lanjut →</button>
+          </div>
+        </div>
+
+        <!-- ===== STEP 3: Dokumen ===== -->
+        <div id="step-3" style="display:none">
+          <h3>Upload Dokumen Persyaratan</h3>
+          <p class="sub">Upload semua dokumen dalam format JPG, PNG, atau PDF. Maks. 2MB per file.</p>
+
+          <div class="form-section-title">📄 Dokumen Wajib</div>
+          <div class="upload-grid">
+            <div class="form-group">
+              <label>Akte Kelahiran <span class="req">*</span></label>
+              <div class="file-upload-area" data-for="file-akte">
+                <input type="file" id="file-akte" name="akte_kelahiran" accept=".jpg,.jpeg,.png,.pdf" style="display:none">
+                <div class="upload-icon">📄</div>
+                <div class="upload-label">Klik untuk upload<br><span>JPG, PNG, PDF — maks. 2MB</span></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Kartu Keluarga (KK) <span class="req">*</span></label>
+              <div class="file-upload-area" data-for="file-kk">
+                <input type="file" id="file-kk" name="kartu_keluarga" accept=".jpg,.jpeg,.png,.pdf" style="display:none">
+                <div class="upload-icon">👨‍👩‍👧</div>
+                <div class="upload-label">Klik untuk upload<br><span>JPG, PNG, PDF — maks. 2MB</span></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Rapor Kelas 6 / Ijazah SD <span class="req">*</span></label>
+              <div class="file-upload-area" data-for="file-rapor">
+                <input type="file" id="file-rapor" name="rapor_sd" accept=".jpg,.jpeg,.png,.pdf" style="display:none">
+                <div class="upload-icon">📊</div>
+                <div class="upload-label">Klik untuk upload<br><span>JPG, PNG, PDF — maks. 2MB</span></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Pas Foto 3×4 <span class="req">*</span></label>
+              <div class="file-upload-area" data-for="file-foto">
+                <input type="file" id="file-foto" name="pas_foto" accept=".jpg,.jpeg,.png" style="display:none">
+                <div class="upload-icon">🤳</div>
+                <div class="upload-label">Klik untuk upload<br><span>JPG, PNG — maks. 2MB</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section-title">📎 Dokumen Tambahan (Opsional)</div>
+          <div class="upload-grid">
+            <div class="form-group">
+              <label>Sertifikat Prestasi</label>
+              <div class="file-upload-area" data-for="file-sertif">
+                <input type="file" id="file-sertif" name="sertifikat_prestasi" accept=".jpg,.jpeg,.png,.pdf" style="display:none">
+                <div class="upload-icon">🏅</div>
+                <div class="upload-label">Klik untuk upload<br><span>JPG, PNG, PDF — maks. 2MB</span></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Surat Keterangan Tidak Mampu</label>
+              <div class="file-upload-area" data-for="file-sktm">
+                <input type="file" id="file-sktm" name="sktm" accept=".jpg,.jpeg,.png,.pdf" style="display:none">
+                <div class="upload-icon">📃</div>
+                <div class="upload-label">Klik untuk upload<br><span>JPG, PNG, PDF — maks. 2MB</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <button type="button" class="btn-outline" data-prev="2">← Kembali</button>
+            <button type="button" class="btn-gradient" data-next="4">Lanjut →</button>
+          </div>
+        </div>
+
+        <!-- ===== STEP 4: Konfirmasi ===== -->
+        <div id="step-4" style="display:none">
+          <h3>Konfirmasi & Kirim Pendaftaran</h3>
+          <p class="sub">Tinjau kembali data Anda sebelum mengirimkan formulir pendaftaran.</p>
+
+          <div class="confirm-box">
+            <div class="confirm-grid" id="confirm-grid">
+              <!-- Diisi oleh JS -->
+              <div class="confirm-item"><p>Nama Siswa</p><p id="conf-nama">—</p></div>
+              <div class="confirm-item"><p>Gelombang</p><p id="conf-gelombang">—</p></div>
+              <div class="confirm-item"><p>Asal Sekolah</p><p id="conf-sekolah">—</p></div>
+              <div class="confirm-item"><p>Tanggal Lahir</p><p id="conf-tgl">—</p></div>
+              <div class="confirm-item"><p>Nama Ayah</p><p id="conf-ayah">—</p></div>
+              <div class="confirm-item"><p>Email</p><p id="conf-email">—</p></div>
+            </div>
+          </div>
+
+          <div class="docs-status">
+            <h4>📎 Dokumen Terupload</h4>
+            <div class="doc-tags" id="doc-tags">
+              <!-- Diisi oleh JS -->
+            </div>
+          </div>
+
+          <div class="agree-row">
+            <input type="checkbox" id="agree-check" name="persetujuan" value="Setuju">
+            <label for="agree-check">Saya menyatakan bahwa semua data yang diisi adalah benar dan dokumen yang diupload adalah asli. Saya bersedia menerima sanksi apabila ditemukan data yang tidak sesuai.</label>
+          </div>
+
+          <div class="step-actions">
+            <button type="button" class="btn-outline" data-prev="3">← Kembali</button>
+            <button type="submit" class="btn-gradient" id="submit-btn">🎉 Kirim Pendaftaran</button>
+          </div>
+        </div>
+
+        <!-- ===== SUCCESS ===== -->
+        <div id="step-success" style="display:none">
+          <div class="success-box">
+            <div class="big-icon">🎊</div>
+            <h3>Pendaftaran Berhasil!</h3>
+            <p>Terima kasih telah mendaftar. Nomor pendaftaran Anda adalah <strong style="color:var(--primary)" class="reg-number">#PPDB-2024-00000</strong>. Kami akan menghubungi Anda melalui email dan WhatsApp dalam 3 hari kerja.</p>
+            <div class="reg-num-box">
+              <p>Simpan nomor pendaftaran Anda:</p>
+              <div class="reg-number">#PPDB-2024-00000</div>
+            </div>
+            <div class="success-actions">
+              <button class="btn-gradient" onclick="window.print()">🖨️ Cetak Bukti</button>
+              <a href="../index.html" class="btn-outline">Kembali ke Beranda</a>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end ppdb-form-wrap -->
+    </form>
+  </section>
+
+  <!-- FAQ -->
+  <section style="background:#fff;text-align:center">
+    <div class="section-label" style="text-align:center">Pertanyaan Umum</div>
+    <h2 class="section-title" style="text-align:center">FAQ PPDB</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">Apakah pendaftaran bisa dilakukan secara offline? <span class="faq-arrow">+</span></div>
+        <div class="faq-a">Pendaftaran utama dilakukan secara online melalui formulir di atas. Namun untuk calon siswa yang mengalami kendala teknis, kami menyediakan pendaftaran offline di kantor sekolah pada hari kerja pukul 08.00–15.00 WIB.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Berapa kuota siswa yang diterima? <span class="faq-arrow">+</span></div>
+        <div class="faq-a">Total kuota penerimaan siswa baru adalah 150 siswa yang dibagi dalam 4 rombongan belajar. Penerimaan dilakukan secara seleksi berdasarkan nilai rapor dan wawancara.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Apakah ada jalur beasiswa? <span class="faq-arrow">+</span></div>
+        <div class="faq-a">Ya, kami menyediakan beasiswa prestasi untuk siswa dengan rata-rata nilai rapor di atas 90 dan beasiswa tidak mampu (ekonomi) dengan melampirkan SKTM dari kelurahan.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Bagaimana cara mengecek status pendaftaran? <span class="faq-arrow">+</span></div>
+        <div class="faq-a">Setelah mendaftar, Anda akan menerima nomor pendaftaran. Informasi status juga akan dikirimkan via WhatsApp ke nomor yang terdaftar dan email yang didaftarkan.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Apakah bisa mendaftar di lebih dari satu gelombang? <span class="faq-arrow">+</span></div>
+        <div class="faq-a">Tidak, setiap calon siswa hanya diperbolehkan mendaftar satu kali. Jika terdapat lebih dari satu pendaftaran atas nama yang sama, hanya pendaftaran pertama yang akan diproses.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Bagaimana jika dokumen belum lengkap saat mendaftar? <span class="faq-arrow">+</span></div>
+        <div class="faq-a">Anda tetap dapat mengirimkan formulir dan melengkapi dokumen yang kurang dalam 7 hari. Dokumen dapat dikirim via email ke ppdb@sekolah.sch.id atau dibawa langsung ke kantor sekolah.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section style="background:var(--grad);text-align:center;padding:60px">
+    <h2 style="font-family:'Nunito',sans-serif;font-size:30px;font-weight:900;color:#fff;margin-bottom:10px">Butuh Bantuan?</h2>
+    <p style="color:rgba(255,255,255,.85);font-size:15px;margin-bottom:28px">Tim panitia PPDB kami siap membantu Anda.</p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+      <div style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:18px 28px;color:#fff">
+        <div style="font-size:22px;margin-bottom:6px">📞</div>
+        <p style="font-weight:700">(0341) 545-987</p>
+        <p style="font-size:12px;opacity:.8">Senin–Jumat 08.00–15.00</p>
+      </div>
+      <div style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:18px 28px;color:#fff">
+        <div style="font-size:22px;margin-bottom:6px">💬</div>
+        <p style="font-weight:700">WA: 0812-698-15172</p>
+        <p style="font-size:12px;opacity:.8">Tersedia setiap hari</p>
+      </div>
+      <div style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:18px 28px;color:#fff">
+        <div style="font-size:22px;margin-bottom:6px">✉️</div>
+        <p style="font-weight:700">ppdb@sekolah.sch.id</p>
+        <p style="font-size:12px;opacity:.8">Respon dalam 1×24 jam</p>
+      </div>
+    </div>
+  </section>
+
+ <!-- FOOTER -->
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="../index.html" class="logo">
+        <span class="logo-main"><img src="../asset/logo.png" alt=""></span>
+        <span class="logo-sub">SMP NEGERI 2 BABAT</span>
+      </a>
+      <p>Jelajahi semua pengetahuan dan ilmu yang berguna bersama kami.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Informasi</h4>
+      <a href="artikel.html">Artikel</a>
+      <a href="galeri.html">Galeri</a>
+      <a href="ppdb.html">PPDB</a>
+    </div>
+    <div class="footer-col">
+      <h4>Tentang</h4>
+      <a href="tentang.html">Tentang Kami</a>
+      <a href="kontak.html">Hubungi Kami</a>
+    </div>
+    <div class="footer-col">
+      <h4>Ikuti Kami</h4>
+      <a href="https://www.facebook.com/smpn2babat"><i class="fab fa-facebook-f"></i> Facebook SMPN 2 BABAT</a>
+      <a href="https://www.instagram.com/snedabasmpn2/"><i class="fab fa-instagram"></i> Instagram SMPN 2 BABAT</a>
+      <a href="mailto:smpn2babat@gmail.com"><i class="fas fa-envelope"></i> Email SMPN 2 BABAT</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    Copyright &copy; 2025 SMP NEGERI 2 BABAT. All rights reserved.
+  </div>
+</footer>
+
+</div><!-- page-wrapper -->
+
+<div class="toast"></div>
+<script>
+  // Load footer
+  fetch('footer.html')
+    .then(res => res.text())
+    .then(data => document.getElementById('footer').innerHTML = data)
+    .catch(err => console.error('Error loading footer:', err));
+</script>
+<script src="../js/main.js"></script>
+<script src="../js/ppdb.js"></script>
+<script>
+  // Fill confirm panel before going to step 4
+  document.querySelector('[data-next="4"]').addEventListener('click', function() {
+    const form = document.getElementById('ppdb-main-form');
+    const get = n => (form.elements[n] ? form.elements[n].value : '—') || '—';
+
+    document.getElementById('conf-nama').textContent      = get('nama_siswa');
+    document.getElementById('conf-gelombang').textContent = get('gelombang');
+    document.getElementById('conf-sekolah').textContent   = get('sekolah_asal');
+    document.getElementById('conf-tgl').textContent       = get('tanggal_lahir');
+    document.getElementById('conf-ayah').textContent      = get('nama_ayah');
+    document.getElementById('conf-email').textContent     = get('email');
+
+    // Doc tags
+    const docIds = ['file-akte','file-kk','file-rapor','file-foto'];
+    const docNames = ['Akte Kelahiran','Kartu Keluarga','Rapor SD','Pas Foto'];
+    const tags = document.getElementById('doc-tags');
+    tags.innerHTML = '';
+    docIds.forEach((id, i) => {
+      const input = document.getElementById(id);
+      if (input && input.files && input.files.length) {
+        const t = document.createElement('span');
+        t.className = 'doc-tag'; t.textContent = docNames[i] + ' ✓';
+        tags.appendChild(t);
+      }
+    });
+    if (!tags.children.length) tags.innerHTML = '<span style="color:#aaa;font-size:13px">Belum ada dokumen terupload</span>';
+  });
+</script>
+</body>
+</html>
